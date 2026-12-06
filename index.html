@@ -1,0 +1,143 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <meta name="description" content="SPARK — Fast-paced TV game-show word deduction stage with levels, daily challenges, and live multiplayer rooms." />
+  <meta property="og:title" content="SPARK · TV Word Stage" />
+  <meta property="og:description" content="Crack the hidden word under stage pressure, climb the level roadmap, and challenge friends live!" />
+  <meta property="og:type" content="website" />
+  <title>SPARK · TV Word Stage</title>
+  <link rel="stylesheet" href="css/base.css" />
+  <link rel="stylesheet" href="css/themes.css" />
+</head>
+<body class="theme-tv">
+  <canvas id="fx-canvas" aria-hidden="true"></canvas>
+
+  <main class="stage-shell">
+    <!-- Top Show Header -->
+    <header class="stage-header">
+      <div class="logo" aria-label="SPARK">
+        <span>S</span><span>P</span><span>A</span><span>R</span><span>K</span>
+      </div>
+      <div class="hud-pills">
+        <span id="rank-pill" class="pill pill-rank">Rookie</span>
+        <span id="streak-pill" class="pill pill-streak">🔥 0</span>
+        <span id="money-pill" class="pill pill-points">⭐ 0 pts</span>
+      </div>
+    </header>
+
+    <!-- Stage Banner & Timer -->
+    <section class="stage-banner" aria-live="polite">
+      <div class="stage-meta">
+        <span id="level-badge" class="badge-level">LEVEL 1 · 5L</span>
+        <span id="round-counter" class="badge-round">Round 1/2</span>
+        <span id="timer-pill" class="badge-timer">⏱ 50s</span>
+      </div>
+      <p id="stage-reaction" class="stage-reaction">Welcome to the SPARK stage! Lock in your first guess.</p>
+    </section>
+
+    <!-- Visual Level Roadmap -->
+    <div id="roadmap-bar" class="roadmap-bar" aria-label="Level Roadmap">
+      <div class="roadmap-node current" data-step="0">1 · 5L</div>
+      <div class="roadmap-node" data-step="1">2 · Blitz</div>
+      <div class="roadmap-node" data-step="2">3 · 6L</div>
+      <div class="roadmap-node" data-step="3">4 · 7L</div>
+    </div>
+
+    <!-- Multiplayer Podium Strip -->
+    <section id="mp-strip" class="mp-strip hidden" aria-label="Contestant Podiums">
+      <div id="p1-card" class="podium-card active">
+        <span class="podium-tag">Contestant 1</span>
+        <strong id="p1-score">P1: 0 pts</strong>
+      </div>
+      <div class="room-status-box">
+        <span id="room-badge" class="room-badge">Local 2P</span>
+      </div>
+      <div id="p2-card" class="podium-card">
+        <span class="podium-tag">Contestant 2</span>
+        <strong id="p2-score">P2: 0 pts</strong>
+      </div>
+    </section>
+
+    <!-- Word Board -->
+    <section class="board-wrap">
+      <div id="lingo-win-banner" class="lingo-win-banner hidden" aria-label="SPARK Win">
+        <div class="lingo-tile" style="--i:0">S</div>
+        <div class="lingo-tile" style="--i:1">P</div>
+        <div class="lingo-tile" style="--i:2">A</div>
+        <div class="lingo-tile" style="--i:3">R</div>
+        <div class="lingo-tile" style="--i:4">K</div>
+      </div>
+      <div id="board" class="board" role="grid" aria-label="Word Grid"></div>
+    </section>
+
+    <!-- Quick Action Bar (One-Thumb Mobile Friendly) -->
+    <section class="action-bar">
+      <button id="btn-hint" class="btn btn-secondary" type="button">💡 Hint</button>
+      <button id="btn-check" class="btn btn-primary" type="button">✓ Check Guess</button>
+      <button id="btn-auto-check" class="btn btn-toggle" type="button" aria-pressed="false" title="Auto-submit when row is full">⚡ Auto: OFF</button>
+    </section>
+
+    <!-- Controls Bar -->
+    <section class="controls-bar">
+      <select id="lang-select" class="control-select" aria-label="Language">
+        <option value="EN">EN</option>
+        <option value="BN-LAT">BN-LAT</option>
+      </select>
+      <select id="theme-select" class="control-select" aria-label="Theme">
+        <option value="tv">TV Studio</option>
+        <option value="christmas">Winter Bells</option>
+        <option value="nature">Woodland</option>
+        <option value="cats">Purr-Stage</option>
+      </select>
+      <button id="btn-mp-toggle" class="btn btn-chip" type="button">👥 2P / Room</button>
+      <button id="btn-sound" class="btn btn-chip" type="button" aria-pressed="true">🔊</button>
+      <button id="btn-new" class="btn btn-chip" type="button">↻ New</button>
+    </section>
+
+    <!-- Remote Room Drawer (Hidden until toggled) -->
+    <section id="room-drawer" class="room-drawer hidden" aria-label="Multiplayer Room Controls">
+      <div class="room-row">
+        <input id="room-code-input" class="room-input" type="text" maxlength="12" placeholder="Room code (e.g. STAGE1)" />
+        <button id="btn-join-room" class="btn btn-primary btn-sm" type="button">Join Live</button>
+        <button id="btn-leave-room" class="btn btn-secondary btn-sm hidden" type="button">Leave</button>
+      </div>
+      <p id="room-hint" class="room-hint">Pass-and-play active, or enter a room code to play live remotely via Supabase.</p>
+    </section>
+
+    <!-- On-Screen Keyboard (No Auto Native Keyboard Popup) -->
+    <section id="keyboard" class="keyboard" aria-label="On-screen Keyboard"></section>
+
+    <!-- Round Result Modal -->
+    <div id="result-modal" class="modal hidden" role="dialog" aria-modal="true" aria-labelledby="result-title">
+      <div class="modal-card">
+        <div id="payout-badge" class="payout-badge">+250 pts</div>
+        <h2 id="result-title">SPARK!</h2>
+        <p id="result-word" class="result-word">Target: SPARK</p>
+        <pre id="result-grid" class="result-grid"></pre>
+        <div class="modal-actions">
+          <button id="btn-share" class="btn btn-secondary" type="button">📤 Share Scorecard</button>
+          <button id="btn-next-round" class="btn btn-primary" type="button">Next Round →</button>
+        </div>
+      </div>
+    </div>
+
+    <div id="toast" class="toast hidden" role="status"></div>
+  </main>
+
+  <!-- Supabase JS CDN (Optional for Remote Live Rooms) -->
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+
+  <!-- Modular Game Scripts -->
+  <script src="js/config.js"></script>
+  <script src="js/words.js"></script>
+  <script src="js/dictionary.js"></script>
+  <script src="js/storage.js"></script>
+  <script src="js/audio.js"></script>
+  <script src="js/fx.js"></script>
+  <script src="js/realtime.js"></script>
+  <script src="js/ui.js"></script>
+  <script src="js/game.js"></script>
+</body>
+</html>
