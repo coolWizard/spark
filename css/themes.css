@@ -1,0 +1,23 @@
+/* Client-only atmospheric stage themes (zero external image dependencies) */
+body.theme-tv {
+  --bg-primary: radial-gradient(circle at 50% 12%, #1d4ed8 0%, #09183f 55%, #040b20 100%);
+  --bg-panel: rgba(10, 26, 66, 0.85);
+}
+
+body.theme-christmas {
+  --bg-primary: radial-gradient(circle at 50% 10%, #14532d 0%, #0b291e 55%, #071714 100%);
+  --bg-panel: rgba(14, 46, 33, 0.86);
+  --accent-gold: #fde047;
+}
+
+body.theme-nature {
+  --bg-primary: radial-gradient(circle at 50% 10%, #1e4620 0%, #102a1c 58%, #081812 100%);
+  --bg-panel: rgba(17, 44, 30, 0.86);
+  --accent-gold: #bef264;
+}
+
+body.theme-cats {
+  --bg-primary: radial-gradient(circle at 50% 12%, #581c87 0%, #2b1048 56%, #130724 100%);
+  --bg-panel: rgba(45, 16, 74, 0.86);
+  --accent-gold: #f9a8d4;
+}
